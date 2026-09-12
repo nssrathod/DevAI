@@ -87,7 +87,12 @@ def _extract_function(node, class_name: str = None) -> dict:
     for child in ast.walk(node):
         if isinstance(child, ast.Call):
             call_name = _get_call_name(child.func)
+
             if call_name:
+
+                if call_name.startswith("SELF::") and class_name:
+                    call_name = f"{class_name}.{call_name[6:]}"
+
                 calls.append(call_name)
 
     return {
@@ -100,16 +105,27 @@ def _extract_function(node, class_name: str = None) -> dict:
     }
 
 
-def _get_call_name(func_node) -> str:
+def _get_call_name(func_node):
     """
-    Given the func part of an ast.Call node, returns the called name if it's
-    a simple name or attribute access (foo() or self.foo() or obj.foo()),
-    otherwise None (e.g. for a call on the result of another call).
+    Returns the called symbol.
+
+    foo()            -> foo
+    self.update()    -> Table.update
+    cls.update()     -> Table.update
+    db.update()      -> update
+    module.func()    -> func
     """
+
     if isinstance(func_node, ast.Name):
         return func_node.id
 
     if isinstance(func_node, ast.Attribute):
+
+        # self.foo() or cls.foo()
+        if isinstance(func_node.value, ast.Name):
+            if func_node.value.id in ("self", "cls"):
+                return f"SELF::{func_node.attr}"
+
         return func_node.attr
 
     return None

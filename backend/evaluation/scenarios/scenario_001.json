@@ -1,0 +1,16 @@
+﻿{
+  "scenario_id": "001",
+  "commit": "76d21d2",
+  "project_id": "tinydb-pilot-001",
+  "diff_file": "scenario_001.diff",
+  "strip_prefix": "tinydb/",
+  "expected_direct": [
+    {"file": "table.py", "qualified_name": "Table.update"},
+    {"file": "table.py", "qualified_name": "Table.remove"},
+    {"file": "table.py", "qualified_name": "Table.upsert"}
+  ],
+  "expected_impacted": [
+    {"file": "table.py", "qualified_name": "Table.upsert"}
+  ],
+  "labeling_notes": "Table.upsert calls self.update() directly, making it both directly changed and a transitive caller of Table.update."
+}

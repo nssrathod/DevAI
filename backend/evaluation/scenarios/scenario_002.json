@@ -1,0 +1,15 @@
+﻿{
+  "scenario_id": "002",
+  "commit": "dcf0a01",
+  "project_id": "tinydb-pilot-002",
+  "diff_file": "scenario_002.diff",
+  "strip_prefix": "tinydb/",
+  "expected_direct": [
+    {"file": "utils.py", "qualified_name": "LRUCache.set"}
+  ],
+  "expected_impacted": [
+    {"file": "utils.py", "qualified_name": "LRUCache.__setitem__"},
+    {"file": "table.py", "qualified_name": "Table.search"}
+  ],
+  "labeling_notes": "LRUCache.set is called by LRUCache.__setitem__ via self.set(key, value). Table.search writes to its query cache using subscript assignment, which Python dispatches to __setitem__. The AST-based call extraction does not model this protocol dispatch, so Table.search is expected to be missed."
+}

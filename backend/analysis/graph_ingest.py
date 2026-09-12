@@ -55,6 +55,7 @@ def ingest_codebase(root_path: str, project_id: str) -> dict:
 
     # function name -> list of function ids
     function_lookup = {}
+    qualified_lookup = {}
 
     # module name -> file id
     module_lookup = {}
@@ -129,6 +130,7 @@ def ingest_codebase(root_path: str, project_id: str) -> dict:
             function_id = (
                 f"{project_id}:function:{relative_path}:{func['qualified_name']}"
             )
+            qualified_lookup[func["qualified_name"]] = function_id
 
             write_node(
                 FUNCTION,
@@ -185,7 +187,10 @@ def ingest_codebase(root_path: str, project_id: str) -> dict:
 
             for call_name in func["calls"]:
 
-                for target_id in function_lookup.get(call_name, []):
+                # First try an exact qualified-name match.
+                if call_name in qualified_lookup:
+
+                    target_id = qualified_lookup[call_name]
 
                     if target_id != function_id:
                         write_relationship(
@@ -193,6 +198,20 @@ def ingest_codebase(root_path: str, project_id: str) -> dict:
                             target_id,
                             CALLS,
                         )
+
+                # Otherwise fall back to an unqualified name ONLY if it is unique.
+                else:
+                    targets = function_lookup.get(call_name, [])
+
+                    if len(targets) == 1:
+                        target_id = targets[0]
+
+                        if target_id != function_id:
+                            write_relationship(
+                                function_id,
+                                target_id,
+                                CALLS,
+                            )
 
         # ---------------- IMPORTS ----------------
 

@@ -2,10 +2,6 @@ from graph.neo4j_client import get_driver
 
 
 def get_impacted_functions(function_ids: list, project_id: str, max_hops: int = 3) -> list:
-    """
-    Given directly changed function IDs, traverse backwards through CALLS
-    relationships to find every function that depends on them.
-    """
     if not function_ids:
         return []
 
@@ -18,8 +14,7 @@ def get_impacted_functions(function_ids: list, project_id: str, max_hops: int = 
             WHERE changed.id IN $function_ids
 
             MATCH (caller:Function {{project_id: $project_id}})
-                  -[:CALLS*1..{max_hops}]->
-                  (changed)
+                  -[:CALLS*1..{max_hops}]->(changed)
 
             RETURN DISTINCT
                 caller.id AS function_id,
@@ -34,16 +29,10 @@ def get_impacted_functions(function_ids: list, project_id: str, max_hops: int = 
 
 
 def get_affected_tests(function_ids: list, project_id: str) -> list:
-    """
-    Placeholder for future graph-aware test selection.
-    """
     return []
 
 
 def analyze_impact(directly_changed_functions: list, project_id: str) -> dict:
-    """
-    High-level impact analysis entry point.
-    """
     function_ids = [
         func["function_id"]
         for func in directly_changed_functions

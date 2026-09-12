@@ -1,0 +1,16 @@
+﻿{
+  "scenario_id": "003",
+  "commit": "bc93aad",
+  "project_id": "tinydb-pilot-003",
+  "diff_file": "scenario_003.diff",
+  "strip_prefix": "tinydb/",
+  "expected_direct": [
+    {"file": "table.py", "qualified_name": "Table.insert"},
+    {"file": "table.py", "qualified_name": "Table.insert_multiple"},
+    {"file": "table.py", "qualified_name": "Table.upsert"}
+  ],
+  "expected_impacted": [
+    {"file": "table.py", "qualified_name": "Table.upsert"}
+  ],
+  "labeling_notes": "Three real logic changes occur in Table.insert, Table.insert_multiple, and Table.upsert. Table.upsert calls self.insert(document) as its fallback, creating an ordinary explicit-call dependency that should be resolved correctly. Table.insert_multiple has no production callers within tinydb/. Table.upsert is both directly changed and transitively impacted."
+}
