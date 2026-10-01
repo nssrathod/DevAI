@@ -1,0 +1,24 @@
+﻿{
+  "scenario_id": "004",
+  "commit": "1fa99fb",
+  "project_id": "tinydb-pilot-005",
+  "diff_file": "scenario_004.diff",
+  "strip_prefix": "tinydb/",
+  "expected_direct": [
+    {
+      "file": "table.py",
+      "qualified_name": "Table.search"
+    },
+    {
+      "file": "queries.py",
+      "qualified_name": "QueryLike.is_cacheable"
+    }
+  ],
+  "expected_impacted": [
+    {
+      "file": "table.py",
+      "qualified_name": "Table.count"
+    }
+  ],
+  "labeling_notes": "Original ground truth omitted queries.py/QueryLike.is_cacheable because the original NEW-file-line-number design silently ignored deletions. This deletion is real: def is_cacheable(self) -> bool: ... was fully removed from the QueryLike Protocol in this diff. The corrected ground truth includes it because the diff_parser.py fix now tracks OLD-file line numbers and therefore detects genuine deletions in the parent graph. QueryLike.is_cacheable is a typing.Protocol stub with body ..., so it is included in expected_direct as a genuine AST-level deletion but is not expected in expected_impacted. The scenario also exposed a line-number-drift bug: the original new-file coordinates caused Table.get to be spuriously detected and Table.contains to be spuriously impacted. The parser was corrected to use old-file coordinates, matching the parent graph. Scenarios 001-003 were re-run after the fix with no metric changes."
+}

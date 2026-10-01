@@ -1,0 +1,59 @@
+diff --git a/tinydb/queries.py b/tinydb/queries.py
+index 03d0f38..e8e220a 100644
+--- a/tinydb/queries.py
++++ b/tinydb/queries.py
+@@ -38,12 +38,15 @@ class QueryLike(Protocol):
+     """
+     A typing protocol that acts like a query.
+ 
+-    Something that we use as a query must have three properties:
++    Something that we use as a query must have two properties:
+ 
+     1. It must be callable, accepting a `Mapping` object and returning a
+        boolean that indicates whether the value matches the query, and
+     2. it must have a stable hash that will be used for query caching.
+-    3. it must declare whether it is cacheable (that is, whether it is immutable).
++
++    In addition, to mark a query as non-cacheable (e.g. if it involves
++    some remote lookup) it needs to have a method called ``is_cacheable``
++    that returns ``False``.
+ 
+     This query protocol is used to make MyPy correctly support the query
+     pattern that TinyDB uses.
+@@ -54,8 +57,6 @@ class QueryLike(Protocol):
+ 
+     def __hash__(self): ...
+ 
+-    def is_cacheable(self) -> bool: ...
+-
+ 
+ class QueryInstance:
+     """
+diff --git a/tinydb/table.py b/tinydb/table.py
+index d7ed0f1..34d4d56 100644
+--- a/tinydb/table.py
++++ b/tinydb/table.py
+@@ -232,7 +232,22 @@ class Table:
+         # Perform the search by applying the query to all documents
+         docs = [doc for doc in self if cond(doc)]
+ 
+-        if cond.is_cacheable():
++        # Only cache cacheable queries.
++        #
++        # This weird `getattr` dance is needed to make MyPy happy as
++        # it doesn't know that a query might have a `is_cacheable` method
++        # that is not declared in the `QueryLike` protocol due to it being
++        # optional.
++        # See: https://github.com/python/mypy/issues/1424
++        #
++        # Note also that by default we expect custom query objects to be
++        # cacheable (which means they need to have a stable hash value).
++        # This is to keep consistency with TinyDB's behavior before
++        # `is_cacheable` was introduced which assumed that all queries
++        # are cacheable.
++        is_cacheable: Callable[[], bool] = getattr(cond, 'is_cacheable',
++                                                   lambda: True)
++        if is_cacheable():
+             # Update the query cache
+             self._query_cache[cond] = docs[:]
+ 
